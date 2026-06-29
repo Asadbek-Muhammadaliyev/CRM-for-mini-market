@@ -1,0 +1,386 @@
+{% extends 'base.html' %}
+{% block main %}
+
+<style>
+.container{
+    max-width:1300px;
+    margin:auto;
+    padding:20px;
+}
+
+/* TITLE */
+.title{
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:20px;
+    color:#0f172a;
+}
+
+/* CARD */
+.card{
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    padding:20px;
+    margin-bottom:20px;
+}
+
+/* FILTERS */
+.filters{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.filters input,
+.filters select{
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    background:#f9fafb;
+    font-size:14px;
+    color:#0f172a;
+}
+
+.filters input:focus,
+.filters select:focus{
+    border-color:#2563eb;
+    background:#fff;
+    outline:none;
+}
+
+.search-btn{
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.search-btn:hover{
+    background:#1d4ed8;
+}
+
+/* TABLE */
+.table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.table th{
+    background:#0f172a;
+    color:#fff;
+    padding:12px;
+    font-size:14px;
+    text-align:center;
+}
+
+.table td{
+    padding:12px;
+    border:1px solid #e2e8f0;
+    font-size:14px;
+    color:#0f172a;
+    text-align:center;
+}
+
+.table tr:nth-child(even){
+    background:#f8fafc;
+}
+
+.table tbody tr:hover{
+    background:#eef2ff;
+}
+.table-wrapper{
+    width:100%;
+    overflow-x:auto;   /* 🔥 scroll chiqadi */
+    -webkit-overflow-scrolling: touch; /* 🔥 smooth mobile scroll */
+}
+
+/* Table */
+.table{
+    width:100%;
+    min-width:700px; /* 🔥 sig‘masa scroll bo‘ladi */
+    border-collapse:collapse;
+}
+
+/* BADGES */
+.badge-red{
+    color:#ef4444;
+    font-weight:600;
+}
+
+.badge-green{
+    color:#22c55e;
+    font-weight:600;
+}
+
+.badge-blue{
+    color:#2563eb;
+    font-weight:600;
+}
+
+/* BUTTON */
+.btn-pay{
+    display:inline-block;
+    background:#22c55e;
+    color:#fff !important;
+    padding:8px 16px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+    transition:0.2s;
+}
+
+.btn-pay:hover{
+    background:#16a34a;
+}
+
+.link-btn{
+    display:inline-block;
+    background:blue;
+    color:#fff !important;
+    padding:8px 16px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+    transition:0.2s;
+}
+
+.link-btn:hover{
+    background:red;
+}
+
+/* EMPTY */
+.empty{
+    text-align:center;
+    padding:20px;
+    color:#64748b;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .table th, .table td{
+        font-size:12px;
+        padding:8px;
+    }
+}
+
+/* PAGINATION */
+.pagination{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.pagination a, .pagination span{
+    padding:8px 12px;
+    background:#f1f5f9;
+    border-radius:6px;
+    text-decoration:none;
+    color:#0f172a;
+    font-size:14px;
+}
+
+.pagination .active{
+    background:#2563eb;
+    color:#fff;
+}
+
+.pagination{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.pagination a,
+.pagination span{
+    padding:8px 10px;
+    background:#f1f5f9;
+    border-radius:6px;
+    text-decoration:none;
+    color:#0f172a;
+    font-size:14px;
+    min-width:38px;
+    text-align:center;
+}
+
+/* ACTIVE */
+.pagination .active{
+    background:#2563eb;
+    color:#fff;
+}
+</style>
+
+<div class="container">
+
+    <div class="title">Qarzdorlar ro‘yxati</div>
+
+    <!-- FILTER -->
+    <div class="card">
+        <form method="get" class="filters">
+
+            <input type="text" name="q"
+                   placeholder="Mijoz qidirish..."
+                   value="{{ request.GET.q }}">
+
+            <input type="date" name="start_date"
+                   value="{{ request.GET.start_date }}">
+
+            <input type="date" name="end_date"
+                   value="{{ request.GET.end_date }}">
+
+            <select name="category">
+                <option value="">Barchasi</option>
+
+                <option value="birlik" {% if request.GET.category == "birlik" %}selected{% endif %}>Birlik</option>
+                <option value="muddatli" {% if request.GET.category == "muddatli" %}selected{% endif %}>Muddatli</option>
+                <option value="xarbiy" {% if request.GET.category == "xarbiy" %}selected{% endif %}>Xarbiy</option>
+            </select>
+
+            <button type="submit" class="search-btn">Filter</button>
+
+        </form>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+
+        <div class="table-wrapper">
+
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Client</th>
+                    <th>Tel 1</th>
+                    <th>Tel 2</th>
+                    <th>Izoh</th>
+                    <th>Tovar</th>
+                    <th>Kategoriya</th>
+                    <th>Sana</th>
+                    <th>To‘langan</th>
+                    <th>Oylik</th>
+                    <th>Qarz</th>
+                    <th>To‘lov</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for c in contracts %}
+            <tr>
+
+                <td>{{ forloop.counter }}</td>
+                <td>{{ c.client.full_name }}</td>
+                <td>{{ c.client.phone_number1 }}</td>
+                <td>{{ c.client.phone_number2 }}</td>
+                <td>{{ c.description }}</td>
+                <td>{{ c.product }}</td>
+
+                <td>
+                    {% if c.category == 'birlik' %}
+                        <span class="badge-green">Birlik</span>
+                    {% elif c.category == 'muddatli' %}
+                        <span class="badge-blue">Muddatli</span>
+                    {% elif c.category == 'xarbiy' %}
+                        <span class="badge-blue">Xarbiy</span>
+                    {% endif %}
+                </td>
+
+                <td class="badge-blue">
+                    {{ c.due_date|date:"d.m.Y" }}
+                </td>
+
+                <td>{{ c.paid }}</td>
+
+                <td>
+                    {% if c.category == 'birlik' %}
+                        0
+                    {% else %}
+                        {{ c.monthly_payment }}
+                    {% endif %}
+                </td>
+
+                <td class="badge-red">
+                    {{ c.current_debt|floatformat:0 }} {{ c.valyuta }}
+                </td>
+
+                <td>
+                    {% if c.category == 'birlik' %}
+                        <a class="btn-pay" href="{% url 'payment' c.pk %}">To‘lov</a>
+                    {% else %}
+
+                        <a class="btn-pay" href="{% url 'payment_muddatli' c.pk %}">To‘lov</a>
+                    {% endif %}
+                    <a class="link-btn" href="{% url 'edit_description' c.pk %}" target="_blank" >Tahrirlash</a>
+                </td>
+
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="10" class="empty">
+                    Qarzdorlar yo‘q
+                </td>
+            </tr>
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        </div>
+        <!-- PAGINATION -->
+<!-- PAGINATION -->
+<div class="pagination">
+
+    {% if contracts.has_previous %}
+        <a href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+            « Birinchi
+        </a>
+
+        <a href="?page={{ contracts.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+            ‹ Oldingi
+        </a>
+    {% endif %}
+
+    {# 🔥 Raqamlar #}
+    {% for num in contracts.paginator.page_range %}
+
+        {% if num == contracts.number %}
+            <span class="active">{{ num }}</span>
+        {% else %}
+            <a href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+                {{ num }}
+            </a>
+        {% endif %}
+
+    {% endfor %}
+
+    {% if contracts.has_next %}
+        <a href="?page={{ contracts.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+            Keyingi ›
+        </a>
+
+        <a href="?page={{ contracts.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+            Oxirgi »
+        </a>
+    {% endif %}
+
+</div>
+
+</div>
+
+{% endblock main %}
+

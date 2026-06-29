@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block main %}
+
+<style>
+body{
+    padding-bottom:90px;
+}
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+}
+
+.card{
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    padding:20px;
+    margin-bottom:20px;
+}
+
+.title{
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:15px;
+    color:#0f172a;
+}
+
+.table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.table td{
+    border:1px solid #e2e8f0;
+    padding:12px;
+    font-size:14px;
+    color:#0f172a;
+}
+
+.table tr:nth-child(even){
+    background:#f8fafc;
+}
+
+.label{
+    font-weight:600;
+    background:#f1f5f9;
+    width:35%;
+}
+
+.badge-red{
+    background:#fee2e2;
+    color:#b91c1c;
+    padding:10px;
+    border-radius:8px;
+    text-align:center;
+    margin-bottom:10px;
+}
+
+.form-box{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-bottom:10px;
+}
+
+.form-box input{
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    width:200px;
+}
+
+.btn{
+    padding:10px 18px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.btn-green{background:#22c55e;color:#fff;}
+.btn-green:hover{background:#16a34a;}
+
+.btn-red{background:#ef4444;color:#fff;}
+.btn-red:hover{background:#dc2626;}
+
+.actions{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+}
+
+.link-btn{
+    padding:10px 18px;
+    border-radius:8px;
+    background:#2563eb;
+    color:#fff;
+    text-decoration:none;
+}
+
+.link-btn:hover{background:#1d4ed8;}
+
+@media(max-width:768px){
+    .table td{font-size:13px;padding:10px}
+    .form-box{flex-direction:column}
+    .form-box input{width:100%}
+}
+</style>
+
+<div class="container">
+
+<div class="card">
+    <div class="title">{{ contract.client.full_name }}</div>
+
+    <!-- BLACKLIST -->
+    {% if contract.client.is_blacklisted %}
+    <div class="badge-red">
+        ⚠ Qora ro‘yxatda <br>
+        <small>{{ contract.client.blacklist_reason }}</small>
+    </div>
+
+    <form method="post" action="{% url 'remove_blacklist' contract.pk %}" class="form-box">
+        {% csrf_token %}
+        <button class="btn btn-green">Ro‘yxatdan chiqarish</button>
+    </form>
+    {% else %}
+
+    <form method="post" action="{% url 'add_blacklist' contract.pk %}" class="form-box">
+        {% csrf_token %}
+        <input type="text" name="reason" placeholder="Sabab yozing" required>
+        <button class="btn btn-red">Qora ro‘yxatga qo‘shish</button>
+    </form>
+
+    {% endif %}
+
+    <!-- TABLE -->
+    <table class="table">
+        <tr><td class="label">Tug'ilgan sana</td><td>{{ contract.client.birth_date|date:"d-m-Y" }}</td></tr>
+        <tr><td class="label">Telefon 1</td><td>{{ contract.client.phone_number1 }}</td></tr>
+        <tr><td class="label">Telefon 2</td><td>{{ contract.client.phone_number2 }}</td></tr>
+        <tr><td class="label">Manzil</td><td>{{ contract.client.address }}</td></tr>
+
+        {% if contract.client.work %}
+        <tr><td class="label">Ish joyi</td><td>{{ contract.client.work }}</td></tr>
+        {% endif %}
+
+        <tr><td class="label">Tovar</td><td>{{ contract.product }}</td></tr>
+
+        <tr><td class="label">Izoh</td><td>{{ contract.description }}</td></tr>
+
+        <tr><td class="label">Valyuta</td><td>{{ contract.valyuta }}</td></tr>
+        <tr><td class="label">Oldindan to‘lov</td><td>{{ contract.begin_pay }}</td></tr>
+        <tr><td class="label">Qarz</td><td>{{ contract.debt }}</td></tr>
+        <tr><td class="label">Sana</td><td>{{ contract.created_at|date:"d-m-Y" }}</td></tr>
+        {% if contract.image %}
+        <tr><td class="label">Mijoz rasmi</td><td><a class="link-btn" href=" {{ contract.image.url}}" target="_blank" > Rasmni ko'rish </a></td></tr>
+        {% endif %}
+        {% if contract.category != 'birlik' %}
+        {% if custom_graph %}
+        <tr><td class="label">boshqa grafik </td><td><a href="{% url 'custom_graphic' contract.pk %}" class="link-btn">Boshqa grafik</a></td></tr>
+        {% endif %}
+        <tr><td class="label">Oylar</td><td>{{ contract.month }}</td></tr>
+        <tr><td class="label">Oylik to‘lov</td><td>{{ contract.month_pay }}</td></tr>
+        <tr><td class="label">Grafik</td><td><a href="{% url 'contract_graphic' contract.pk %}" class="link-btn">Ko‘rish</a></td></tr>
+        {% endif %}
+    </table>
+</div>
+
+<!-- ACTIONS -->
+<div class="actions">
+    <a href="{% url 'contract_edit' contract.pk %}" class="link-btn">Tahrirlash</a>
+
+    {% if contract.category == 'birlik' %}
+    <a href="{% url 'payment' contract.pk %}" class="btn btn-green">To‘lov</a>
+    {% else %}
+    <a href="{% url 'custom_graphic' contract.pk %}" class="link-btn">Boshqa grafik</a>
+
+    <a href="{% url 'payment_muddatli' contract.pk %}" class="btn btn-green">To‘lov</a>
+    {% endif %}
+</div>
+
+
+</div>
+
+{% endblock %}

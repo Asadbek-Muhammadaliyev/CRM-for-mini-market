@@ -1,0 +1,282 @@
+
+
+{% extends 'base.html' %}
+{% block main %}
+
+<style>
+.container{
+    max-width:1300px;
+    margin:auto;
+    padding:20px;
+}
+
+.title{
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:20px;
+    color:#0f172a;
+}
+
+.card{
+    background:#ffffff;
+    border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    padding:20px;
+    margin-bottom:20px;
+}
+
+/* FILTER */
+.filters{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.filters input,
+.filters select{
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    background:#f9fafb;
+    font-size:14px;
+}
+
+.search-btn{
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+/* TABLE WRAPPER */
+.table-wrapper{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+.table{
+    width:100%;
+    min-width:800px;
+    border-collapse:collapse;
+}
+
+.table th{
+    background:#0f172a;
+    color:#fff;
+    padding:12px;
+    font-size:14px;
+    text-align:center;
+}
+
+.table td{
+    padding:12px;
+    border:1px solid #e2e8f0;
+    font-size:14px;
+    text-align:center;
+    color:#0f172a !important;
+}
+
+.table tr:nth-child(even){
+    background:#f8fafc;
+}
+
+.table tbody tr:hover{
+    background:#eef2ff;
+}
+
+/* BUTTONS */
+.btn{
+    padding:6px 12px;
+    border-radius:6px;
+    border:none;
+    cursor:pointer;
+    color:#fff;
+    font-size:13px;
+    text-decoration:none;
+}
+
+.btn-detail{ background:#2563eb; }
+.btn-delete{ background:#ef4444; }
+
+/* PAGINATION */
+.pagination{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.pagination a, .pagination span{
+    padding:8px 12px;
+    background:#f1f5f9;
+    border-radius:6px;
+    text-decoration:none;
+    color:#0f172a;
+    font-size:14px;
+}
+
+.pagination .active{
+    background:#2563eb;
+    color:#fff;
+}
+
+.pagination{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.pagination a,
+.pagination span{
+    padding:8px 10px;
+    background:#f1f5f9;
+    border-radius:6px;
+    text-decoration:none;
+    color:#0f172a;
+    font-size:14px;
+    min-width:38px;
+    text-align:center;
+}
+
+/* ACTIVE */
+.pagination .active{
+    background:#2563eb;
+    color:#fff;
+}
+
+/* MOBILE */
+@media(max-width:480px){
+    .pagination a,
+    .pagination span{
+        font-size:12px;
+        padding:6px 8px;
+        min-width:32px;
+    }
+}
+body{
+    padding-bottom:90px;
+}
+</style>
+
+<div class="container">
+
+    <div class="title">Shartnoma paneli</div>
+
+    <!-- FILTER -->
+    <div class="card">
+        <form method="get" class="filters">
+
+            <input type="text" name="q" placeholder="Qidirish..." value="{{ request.GET.q }}">
+
+            <input type="date" name="date" value="{{ request.GET.date }}" onchange="this.form.submit()">
+
+            <select name="category" onchange="this.form.submit()">
+                <option value="">Barchasi</option>
+
+                <option value="birlik" {% if request.GET.category == "birlik" %}selected{% endif %}>Birlik</option>
+                <option value="muddatli" {% if request.GET.category == "muddatli" %}selected{% endif %}>Muddatli</option>
+                <option value="xarbiy" {% if request.GET.category == "xarbiy" %}selected{% endif %}>Xarbiy</option>
+            </select>
+
+            <button type="submit" class="search-btn">Qidirish</button>
+
+        </form>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+        <div class="table-wrapper">
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Mijoz</th>
+                        <th>Telefon</th>
+                        <th>Tovar</th>
+                        <th>Izoh</th>
+                        <th>Kategoriya</th>
+                        <th>Sana</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for contract in contracts %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ contract.client.full_name }}</td>
+                    <td>{{ contract.client.phone_number1 }}</td>
+                    <td>{{ contract.product }}</td>
+                    <td>{{ contract.description|truncatewords:3 }}</td>
+                    <td>{{ contract.category }}</td>
+                    <td>{{ contract.created_at|date:"d-m-Y" }}</td>
+
+                    <td>
+                        <a href="{% url 'contract_detail' contract.pk%}" class="btn btn-detail">Batafsil</a>
+
+                        {% if contract.debt == 0 %}
+                        <form method="post" action="{% url 'delete_contract' contract.pk %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-delete"
+                                    onclick="return confirm('Rostdan o‘chirmoqchimisiz?')">
+                                O‘chirish
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">Natija topilmadi</td>
+                </tr>
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+    <!-- PAGINATION -->
+<!--    <div class="pagination">-->
+
+<!--        {% if contracts.has_previous %}-->
+<!--            <a href="?page=1{% if request.GET.q %}&q={{request.GET.q}}{% endif %}{% if request.GET.date %}&date={{request.GET.date}}{% endif %}{% if request.GET.category %}&category={{request.GET.category}}{% endif %}">-->
+<!--                « Birinchi-->
+<!--            </a>-->
+
+<!--            <a href="?page={{ contracts.previous_page_number }}{% if request.GET.q %}&q={{request.GET.q}}{% endif %}{% if request.GET.date %}&date={{request.GET.date}}{% endif %}{% if request.GET.category %}&category={{request.GET.category}}{% endif %}">-->
+<!--                ‹ Oldingi-->
+<!--            </a>-->
+<!--        {% endif %}-->
+
+<!--        <span class="active">-->
+<!--            {{ contracts.number }} / {{ contracts.paginator.num_pages }}-->
+<!--        </span>-->
+
+<!--        {% if contracts.has_next %}-->
+<!--            <a href="?page={{ contracts.next_page_number }}{% if request.GET.q %}&q={{request.GET.q}}{% endif %}{% if request.GET.date %}&date={{request.GET.date}}{% endif %}{% if request.GET.category %}&category={{request.GET.category}}{% endif %}">-->
+<!--                Keyingi ›-->
+<!--            </a>-->
+
+<!--            <a href="?page={{ contracts.paginator.num_pages }}{% if request.GET.q %}&q={{request.GET.q}}{% endif %}{% if request.GET.date %}&date={{request.GET.date}}{% endif %}{% if request.GET.category %}&category={{request.GET.category}}{% endif %}">-->
+<!--                Oxirgi »-->
+<!--            </a>-->
+<!--        {% endif %}-->
+
+<!--    </div>-->
+
+</div>
+
+{% endblock main%}

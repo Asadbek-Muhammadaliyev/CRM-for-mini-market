@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% block main %}
+
+<style>
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+}
+.card h3{
+    color:#0f172a; /* 🔥 qora */
+}
+
+/* TITLE */
+.title{
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:10px;
+    color:#0f172a;
+}
+
+.top-actions{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:15px;
+}
+
+/* CARD */
+.card{
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    padding:20px;
+    margin-bottom:20px;
+}
+
+/* FORM */
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:12px;
+}
+
+.form-grid input,
+.form-grid select{
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    background:#f9fafb;
+    font-size:14px;
+}
+
+.form-grid input:focus,
+.form-grid select:focus{
+    border-color:#2563eb;
+    background:#fff;
+    outline:none;
+}
+
+/* BUTTONS */
+.btn{
+    padding:10px 16px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    font-weight:600;
+    font-size:14px;
+    text-decoration:none;
+}
+
+.btn-primary{
+    background:#2563eb;
+    color:#fff;
+}
+
+.btn-primary:hover{background:#1d4ed8;}
+
+.btn-success{
+    background:#22c55e;
+    color:#fff;
+}
+
+.btn-success:hover{background:#16a34a;}
+
+.btn-delete{
+    background:#ef4444;
+    color:#fff;
+    padding:6px 12px;
+    border-radius:6px;
+}
+
+.btn-delete:hover{background:#dc2626;}
+
+/* SEARCH */
+.search-box{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+}
+
+.search-box input{
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    background:#f9fafb;
+}
+
+.search-box input:focus{
+    border-color:#2563eb;
+    background:#fff;
+    outline:none;
+}
+
+/* TABLE */
+.table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.table th{
+    background:#0f172a;
+    color:#fff;
+    padding:12px;
+    font-size:14px;
+}
+
+.table td{
+    padding:12px;
+    border:1px solid #e2e8f0;
+    font-size:14px;
+    color:#0f172a;
+    text-align:center;
+}
+
+.table tr:nth-child(even){
+    background:#f8fafc;
+}
+
+.table tbody tr:hover{
+    background:#eef2ff;
+}
+
+/* EMPTY */
+.empty{
+    text-align:center;
+    padding:20px;
+    color:#64748b;
+}
+.table-wrapper{
+    width:100%;
+    overflow-x:auto;   /* 🔥 scroll chiqadi */
+    -webkit-overflow-scrolling: touch; /* 🔥 smooth mobile scroll */
+}
+
+/* Table */
+.table{
+    width:100%;
+    min-width:700px; /* 🔥 sig‘masa scroll bo‘ladi */
+    border-collapse:collapse;
+}
+</style>
+
+<div class="container">
+
+    <div class="title">Optomchi: {{ client.full_name }}</div>
+
+    <!-- TOP ACTION -->
+    <div class="top-actions">
+        <a href="{% url 'optom_payment' pk=client.pk%}" class="btn btn-success">
+            To‘lov qilish
+        </a>
+    </div>
+
+    <!-- ADD PRODUCT -->
+    <div class="card">
+        <h3>Tovar qo‘shish</h3>
+
+        <form method="post" action="{% url 'optom_detail' pk=client.pk %}">
+            {% csrf_token %}
+            <div class="form-grid">
+                <input type="text" name="product" placeholder="Tovar nomi" required>
+                <input type="number" name="price" min="1" placeholder="Narx">
+                <input type="number" name="product_count" min="1" placeholder="Soni">
+
+                <select name="valyuta">
+                    <option value="uzs">So‘m</option>
+                    <option value="usd">Dollar</option>
+                </select>
+
+                <button type="submit" class="btn btn-primary">Saqlash</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="card">
+        <form method="get" class="search-box">
+            <input type="text" name="q" placeholder="Qidirish..." value="{{request.GET.q}}">
+            <button type="submit" class="btn btn-primary">Qidirish</button>
+        </form>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+    <h3>Tovarlar ro‘yxati</h3>
+
+    <div class="table-wrapper">
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Tovar</th>
+                    <th>Narx</th>
+                    <th>Soni</th>
+                    <th>Valyuta</th>
+                    <th>Sana</th>
+                    <th>Amal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for item in products %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.product }}</td>
+                <td>{{ item.price }}</td>
+                <td>{{ item.product_count }}</td>
+                <td>{{ item.get_valyuta_display }}</td>
+                <td>{{ item.created_at|date:"d.m.Y" }}</td>
+
+                <td>
+                    <form method="post" action="{% url 'delete_optom_product' client.pk item.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-delete"
+                                onclick="return confirm('Rostdan o‘chirmoqchimisiz?')">
+                            O‘chirish
+                        </button>
+                    </form>
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="7" class="empty">
+                    Ma’lumot topilmadi
+                </td>
+            </tr>
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+</div>
+
+{% endblock main %}

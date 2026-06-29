@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block main %}
+
+<style>
+h3 {
+color:white;
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+
+/* TITLE */
+.title{
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:20px;
+    color:#0f172a;
+}
+
+/* CARD */
+.card{
+    background:#ffffff;
+    border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    padding:20px;
+}
+
+/* TABLE */
+.table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.table td{
+    border:1px solid #e2e8f0;
+    padding:12px;
+    font-size:14px;
+    color:#0f172a;
+}
+
+/* LABEL */
+.label{
+    font-weight:600;
+    background:#f1f5f9;
+    width:35%;
+}
+
+/* HEADER */
+.table-title{
+    text-align:center;
+    font-size:18px;
+    font-weight:600;
+    background:#0f172a;
+    color:#fff;
+}
+
+/* ROW HOVER */
+.table tr:hover{
+    background:#f8fafc;
+}
+
+/* ACTIONS */
+.actions{
+    margin-top:20px;
+    display:flex;
+    gap:10px;
+    justify-content:center;
+}
+
+/* BUTTON */
+.btn{
+    padding:10px 20px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    text-decoration:none;
+    color:#fff;
+    font-weight:600;
+}
+
+.btn-edit{
+    background:#ef4444;
+}
+
+.btn-edit:hover{
+    background:#dc2626;
+}
+
+.btn-pay{
+    background:#22c55e;
+}
+
+.btn-pay:hover{
+    background:#16a34a;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .table td{
+        font-size:13px;
+        padding:10px;
+    }
+}
+</style>
+
+<div class="container">
+
+    <div class="title">Mijoz batafsil</div>
+
+    <div class="card">
+
+        <table class="table">
+
+            <tr>
+                <td colspan="2" class="table-title">
+                    <h3>{{ client_info.full_name }}</h3>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="label">Tug‘ilgan sana</td>
+                <td>{{ client_info.birth_date|date:"d-m-Y" }}</td>
+            </tr>
+
+            <tr>
+                <td class="label">Telefon 1</td>
+                <td>{{ client_info.phone_number1 }}</td>
+            </tr>
+
+            <tr>
+                <td class="label">Telefon 2</td>
+                <td>{{ client_info.phone_number2 }}</td>
+            </tr>
+
+            <tr>
+                <td class="label">Manzil</td>
+                <td>{{ client_info.address }}</td>
+            </tr>
+
+            {% if client_info.work %}
+            <tr>
+                <td class="label">Ish joyi</td>
+                <td>{{ client_info.work }}</td>
+            </tr>
+            {% endif %}
+
+            <tr>
+                <td class="label">Kategoriya</td>
+                <td>{{ client_info.category }}</td>
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

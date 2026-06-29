@@ -1,0 +1,17 @@
+{% extends 'base.html'%}
+{% block main%}
+<h2>O‘chirishni tasdiqlaysizmi?</h2>
+
+<p>{{ contract.name }}</p>
+
+<form method="post" action="{% url 'delete_contract' contract.pk %}">
+    {% csrf_token %}
+    <button type="submit">Ha, o‘chir</button>
+
+</form>
+<div>
+  <a class="btn btn" href="{% url 'contract_list' %}" >Bekor qilish</a>
+</div>
+
+
+{% endblock main%}

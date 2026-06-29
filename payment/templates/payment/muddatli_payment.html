@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+{% block main %}
+
+<style>
+
+/* ===== CONTAINER ===== */
+.container{
+    max-width:1400px !important;
+    width:100% !important;
+    margin:auto;
+    padding:20px !important;
+}
+
+/* ===== TITLE ===== */
+h4{
+    text-align:center;
+    font-weight:700;
+    margin-bottom:20px;
+    color:#0f172a;
+}
+
+/* ===== QARZDORLIK BOX (ASL HOLAT + UPGRADE) ===== */
+.total-box{
+    background:linear-gradient(135deg, #fee2e2, #fecaca) !important;
+    border:2px solid #ef4444 !important;
+    border-radius:14px;
+    padding:18px;
+    text-align:center;
+    font-size:20px;
+    font-weight:700;
+    color:#991b1b;
+    box-shadow:0 6px 20px rgba(239,68,68,0.25);
+    margin-bottom:20px;
+}
+
+/* ===== CARD STYLE (HAMMA BLOKLAR) ===== */
+.table-responsive{
+    background:#ffffff;
+    border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.06);
+    padding:12px;
+    margin-bottom:20px;
+    border:1px solid #e2e8f0;
+}
+
+/* ===== MAIN TABLE ===== */
+.main-table{
+    overflow:hidden;
+    border-radius:10px;
+}
+
+.main-table th{
+    background:#f1f5f9 !important;
+    color:#0f172a !important;
+    font-weight:600;
+    border:1px solid #e2e8f0 !important;
+}
+
+.main-table td{
+    background:#ffffff !important;
+    color:#0f172a !important;
+    border:1px solid #e2e8f0 !important;
+}
+
+/* ===== LINE ===== */
+.line{
+    border-top:2px solid #e2e8f0;
+    margin:25px 0;
+}
+
+/* ===== FORM ===== */
+form{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+/* ===== INPUT ===== */
+.pay-input{
+    width:220px;
+    max-width:100%;
+    padding:10px 14px;
+    border-radius:10px;
+    border:1.5px solid #cbd5e1;
+    outline:none;
+    font-size:14px;
+    transition:0.2s;
+}
+
+.pay-input:focus{
+    border-color:#22c55e;
+    box-shadow:0 0 0 3px rgba(34,197,94,0.2);
+}
+
+/* ===== BUTTONS ===== */
+.btn-success{
+    background:linear-gradient(135deg, #22c55e, #16a34a) !important;
+    border:none !important;
+    padding:10px 18px;
+    border-radius:10px;
+    font-weight:600;
+    color:#fff;
+    box-shadow:0 4px 12px rgba(34,197,94,0.3);
+    transition:0.2s;
+}
+
+.btn-success:hover{
+    transform:translateY(-1px);
+    box-shadow:0 6px 16px rgba(34,197,94,0.4);
+}
+
+.btn-danger{
+    border-radius:8px;
+    padding:6px 12px;
+}
+
+/* ===== TABLE ===== */
+.table{
+    width:100% !important;
+    border-collapse:collapse !important;
+}
+
+/* HEADER */
+.table thead th{
+    background:#0f172a !important;
+    color:#ffffff !important;
+    text-align:center;
+    border:1px solid #334155 !important;
+    font-size:14px;
+}
+
+/* BODY (KATAKCHALI) */
+.table tbody td{
+    border:1px solid #e2e8f0 !important;
+    text-align:center;
+    background:#ffffff !important;
+    color:#0f172a !important;
+}
+
+/* HOVER */
+.table tbody tr:hover{
+    background:#f8fafc !important;
+}
+
+/* TOTAL ROW */
+.total-row{
+    background:#dcfce7 !important;
+    font-weight:700;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:992px){
+
+    .container{
+        padding:15px !important;
+    }
+
+    form{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .pay-input{
+        width:100%;
+    }
+}
+
+@media (max-width:600px){
+
+    h4{
+        font-size:18px;
+    }
+
+    .total-box{
+        font-size:16px;
+        padding:12px;
+    }
+
+    table{
+        font-size:13px;
+    }
+
+    th, td{
+        padding:8px !important;
+    }
+
+    .btn{
+        width:100%;
+    }
+}
+  .table-bordered th{
+    color:#000 !important;
+    background:#f1f5f9 !important;
+}
+</style>
+
+<div class="container mt-4">
+
+  <h4 class="text-center mb-3" style="color:black;">
+      {{ contract.client.full_name }}
+  </h4>
+
+     {% if form.non_field_errors %}
+        <div style="color:red; font-weight:bold; text-align:center; ">
+            {% for error in form.non_field_errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+
+  <!-- QARZDORLIK -->
+
+  <div class="total-box">
+      Qarzdorlik: {{ contract.debt }} {{ contract.valyuta }}
+  </div>
+
+  <!-- SHARTNOMA MA'LUMOTLARI -->
+
+  <div class="table-responsive">
+    <table class="table table-bordered main-table">
+
+      <tbody>
+
+        <tr>
+          <th>Tovar nomi</th>
+          <td>{{ contract.product }}</td>
+        </tr>
+        
+        <tr>
+          <th>Tan narxi</th>
+          <td>{{ contract.price }}</td>
+        </tr>
+
+        <tr>
+          <th>Oldindan to‘lov</th>
+          <td>{{ contract.begin_pay }}</td>
+        </tr>
+
+        <tr>
+          <th>Umumiy narx</th>
+          <td>{{ contract.original_debt }}</td>
+        </tr>
+
+        <tr>
+          <th>Oy soni</th>
+          <td>{{ contract.month }}</td>
+        </tr>
+
+        <tr>
+          <th>Olgan sana</th>
+          <td>{{ contract.created_at | date:"d.m.Y" }}</td>
+        </tr>
+
+        <tr class="table-success">
+          <th>Oylik to‘lov</th>
+          <td>{{ contract.month_pay }}</td>
+        </tr>
+
+      </tbody>
+
+    </table>
+  </div>
+
+  <!-- TO'LOV KIRITISH -->
+
+  <div class="table-responsive mt-3">
+    <table class="table table-bordered">
+      <tbody>
+        <tr>
+          <th style="width:35%">To‘lov kiritish</th>
+          <td>
+            <form method="post" class="d-flex gap-3 align-items-center">
+              {% csrf_token %}
+              <input type="number" min="1" name="pay"
+                     class="form-control pay-input"
+                     placeholder="0 dan katta summa" required>
+
+              <button type="submit" class="btn btn-success">
+                To‘lov qilish
+              </button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="line"></div>
+
+  <!-- TO'LOVLAR JADVALI -->
+
+  <div class="table-responsive">
+    <table class="table table-bordered">
+
+      <thead class="table-dark text-center">
+        <tr>
+          <th>№</th>
+          <th>To‘lov sanasi</th>
+          <th>To‘lov summasi</th>
+          <th>O‘chirish</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for pay in payments %}
+        <tr class="text-center">
+          <td>{{ forloop.counter }}</td>
+          <td>{{ pay.created_at|date:"d.m.Y" }}</td>
+          <td>{{ pay.pay }}</td>
+          <td>
+
+        <form method="post" action="{% url 'delete_pay_muddatli' pay.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn-delete"
+                onclick="return confirm('Rostdan o‘chirmoqchimisiz?')">
+                O‘chirish
+            </button>
+        </form>
+
+</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="text-center">
+            Hozircha to‘lov yo‘q
+          </td>
+        </tr>
+        {% endfor %}
+
+        {% if payments %}
+        <tr class="total-row text-center">
+          <td colspan="2">Jami to‘langan</td>
+          <td colspan="2">{{ total_pay }}</td>
+        </tr>
+        {% endif %}
+
+      </tbody>
+
+    </table>
+  </div>
+
+</div>
+
+{% endblock main %}

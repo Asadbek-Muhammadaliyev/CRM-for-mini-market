@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Mobile</title>
+
+<style>
+    /* FIX */
+.card::before,
+.card::after,
+body::before,
+body::after{
+    pointer-events:none;
+}
+
+.btn{
+    position:relative;
+    z-index:2;
+}
+*{
+    box-sizing:border-box;
+    font-family:'Segoe UI', sans-serif;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    background:radial-gradient(circle at 20% 20%, #1e3a8a, #0f172a 60%);
+    color:white;
+    overflow-x:hidden;
+}
+
+/* animated gradient glow */
+body::before{
+    content:'';
+    position:fixed;
+    width:600px;
+    height:600px;
+    background:radial-gradient(circle, #3b82f6, transparent 70%);
+    top:-100px;
+    left:-100px;
+    filter:blur(120px);
+    opacity:0.4;
+}
+
+body::after{
+    content:'';
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:radial-gradient(circle, #22c55e, transparent 70%);
+    bottom:-100px;
+    right:-100px;
+    filter:blur(120px);
+    opacity:0.3;
+}
+
+/* HEADER */
+header{
+    background:rgba(2,6,23,0.7);
+    backdrop-filter:blur(20px);
+    padding:16px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.logo{
+    font-size:20px;
+    font-weight:700;
+    letter-spacing:1px;
+}
+
+/* LOGOUT */
+.logout{
+    background:linear-gradient(135deg,#ef4444,#b91c1c);
+    border:none;
+    padding:8px 16px;
+    border-radius:10px;
+    color:white;
+    cursor:pointer;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.logout:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 25px rgba(239,68,68,0.5);
+}
+
+/* MAIN */
+main{
+    padding:50px 30px;
+}
+
+/* GRID */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:30px;
+}
+
+/* CARD */
+.card{
+    position:relative;
+    border-radius:20px;
+    padding:35px 20px;
+    text-align:center;
+
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(25px);
+
+    border:1px solid rgba(255,255,255,0.12);
+
+    transition:0.35s;
+    overflow:hidden;
+}
+
+/* glow border */
+.card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:20px;
+    padding:1px;
+    background:linear-gradient(120deg,#3b82f6,#22c55e,#6366f1);
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+}
+
+/* shine effect */
+.card::after{
+    content:'';
+    position:absolute;
+    top:-100%;
+    left:-50%;
+    width:200%;
+    height:300%;
+    background:linear-gradient(120deg,transparent,rgba(255,255,255,0.25),transparent);
+    transform:rotate(25deg);
+    transition:0.6s;
+    pointer-events:none;
+}
+
+.card:hover::after{
+    top:100%;
+}
+
+/* hover lift */
+.card:hover{
+    transform:translateY(-10px) scale(1.03);
+    box-shadow:0 25px 60px rgba(0,0,0,0.7);
+}
+
+/* TEXT */
+.card h2{
+    font-size:20px;
+    margin-bottom:18px;
+    font-weight:600;
+}
+
+/* BUTTON */
+.btn{
+    display:inline-block;
+    padding:11px 24px;
+    border-radius:10px;
+    text-decoration:none;
+    color:white;
+    font-size:14px;
+    font-weight:600;
+
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    box-shadow:0 6px 20px rgba(34,197,94,0.3);
+
+    transition:0.3s;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 12px 30px rgba(34,197,94,0.5);
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    main{padding:30px 15px;}
+}
+</style>
+
+</head>
+<body>
+
+<header>
+    <div class="logo"> Brand Mobile</div>
+
+    <form action="{% url 'logout'%}" method="post">
+        {% csrf_token %}
+        <button class="logout">Chiqish</button>
+    </form>
+</header>
+
+<main>
+
+<div class="grid">
+
+    <div class="card">
+        <h2>Bir martalik</h2>
+        <a href="{% url 'birlik' %}" class="btn">Kirish</a>
+    </div>
+
+    <div class="card">
+        <h2>Muddatli To'lov</h2>
+        <a href="{% url 'muddatli' %}" class="btn">Kirish</a>
+    </div>
+
+    <div class="card">
+        <h2>Xarbiylar</h2>
+        <a href="{% url 'xarbiy' %}" class="btn">Kirish</a>
+    </div>
+
+    <div class="card">
+        <h2>Optomchilar</h2>
+        <a href="{% url 'optom' %}" class="btn">Kirish</a>
+    </div>
+
+    <div class="card">
+        <h2>Shartnomalar</h2>
+        <a href="{% url 'contract_list'%}" class="btn">Kirish</a>
+    </div>
+
+    <div class="card">
+        <h2>Qarzdorlar</h2>
+        <a href="{% url 'contract_debtors'%}" class="btn">Kirish</a>
+    </div>
+
+    <div class="card">
+        <h2>Qora ro'yxat</h2>
+        <a href="{% url 'blacklist'%}" class="btn">Kirish</a>
+    </div>
+
+    <div class="card">
+        <h2>Oldi-berdi</h2>
+        <a href="{% url 'oldi_berdi' %}" class="btn">Kirish</a>
+    </div>
+
+    <div class="card">
+        <h2>Mijozlar</h2>
+        <a href="{% url 'client_all' %}" class="btn">Kirish</a>
+    </div>
+
+</div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    font-family: Inter, system-ui, sans-serif;
+}
+
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#020617;
+}
+
+/* CARD */
+.login-box{
+    position:relative;
+    width:100%;
+    max-width:420px;
+    padding:50px 35px;
+    border-radius:24px;
+    background:#020617;
+    color:white;
+}
+
+/* NEON BORDER */
+.login-box::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:24px;
+    padding:2px;
+    background:linear-gradient(135deg,#38bdf8,#a855f7,#f97316);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events:none;
+}
+
+/* GLOW */
+.login-box::after{
+    content:"";
+    position:absolute;
+    inset:-20px;
+    background:linear-gradient(135deg,#38bdf8,#a855f7,#f97316);
+    filter:blur(60px);
+    opacity:.25;
+    z-index:-1;
+    pointer-events:none;
+}
+
+/* SHAKE */
+.shake{
+    animation:shake .4s;
+}
+@keyframes shake{
+    0%{transform:translateX(0);}
+    25%{transform:translateX(-5px);}
+    50%{transform:translateX(5px);}
+    75%{transform:translateX(-5px);}
+    100%{transform:translateX(0);}
+}
+
+/* TITLE */
+.login-box h2{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+/* INPUT */
+.input-group{
+    position:relative;
+    margin-bottom:20px;
+}
+
+.input-group input{
+    width:100%;
+    padding:14px;
+    border-radius:10px;
+    border:1px solid #1e293b;
+    background:#020617;
+    color:white;
+}
+
+.input-group input:focus{
+    outline:none;
+    border-color:#38bdf8;
+    box-shadow:0 0 10px rgba(56,189,248,0.5);
+}
+
+/* 👁 ICON */
+.eye{
+    position:absolute;
+    right:12px;
+    top:50%;
+    transform:translateY(-50%);
+    cursor:pointer;
+    font-size:18px;
+    opacity:.7;
+}
+
+/* BUTTON */
+.btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    font-weight:600;
+    cursor:pointer;
+    color:white;
+    background:linear-gradient(90deg,#38bdf8,#a855f7,#f97316);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+}
+
+/* LOADING SPINNER */
+.spinner{
+    width:18px;
+    height:18px;
+    border:2px solid white;
+    border-top:2px solid transparent;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    display:none;
+}
+
+@keyframes spin{
+    to{transform:rotate(360deg);}
+}
+
+/* ERROR */
+.error{
+    background:#7f1d1d;
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:15px;
+    text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="login-box {% if error %}shake{% endif %}">
+
+    <h2>LOGIN</h2>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'login'%}" onsubmit="handleSubmit()">
+        {% csrf_token %}
+
+        <div class="input-group">
+            <input type="text" name="username" placeholder="Username" required>
+        </div>
+
+        <div class="input-group">
+            <input type="password" id="password" name="password" placeholder="Password" required>
+            <span class="eye" onclick="togglePassword()">👁</span>
+        </div>
+
+        <button class="btn" id="loginBtn">
+            <span id="btnText">Login</span>
+            <div class="spinner" id="spinner"></div>
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+function togglePassword(){
+    const input = document.getElementById("password");
+    input.type = input.type === "password" ? "text" : "password";
+}
+
+function handleSubmit(){
+    const btnText = document.getElementById("btnText");
+    const spinner = document.getElementById("spinner");
+
+    btnText.style.display = "none";
+    spinner.style.display = "inline-block";
+}
+</script>
+
+</body>
+</html>

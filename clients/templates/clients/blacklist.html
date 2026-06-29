@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block main %}
+
+<style>
+
+/* ===== CONTAINER ===== */
+.container{
+    max-width:1400px;
+    margin:auto;
+    padding:20px;
+}
+
+/* ===== TITLE ===== */
+.title{
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:20px;
+    color:#0f172a;
+}
+
+/* ===== CARD ===== */
+.card{
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.06);
+    padding:15px;
+    border:1px solid #e2e8f0;
+}
+
+/* ===== TABLE ===== */
+.table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.table th{
+    background:#0f172a;
+    color:#fff;
+    padding:10px;
+    text-align:center;
+    font-size:14px;
+}
+
+.table td{
+    padding:10px;
+    border:1px solid #e2e8f0;
+    text-align:center;
+    font-size:14px;
+    color:#0f172a;
+}
+
+/* ===== HOVER ===== */
+.table tbody tr:hover{
+    background:#f8fafc;
+}
+
+/* ===== BADGE ===== */
+.badge-red{
+    color:#ef4444;
+    font-weight:600;
+}
+
+/* ===== EMPTY ===== */
+.empty{
+    text-align:center;
+    padding:20px;
+    color:#64748b;
+}
+
+/* ===== BUTTON ===== */
+.btn-remove{
+    background:#22c55e;
+    color:#fff;
+    border:none;
+    padding:6px 12px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.btn-remove:hover{
+    background:#16a34a;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+    .table th, .table td{
+        font-size:12px;
+        padding:8px;
+    }
+}
+
+</style>
+
+<div class="container">
+
+    <div class="title">
+        Qora ro‘yxatdagi mijozlar
+    </div>
+
+    <div class="card">
+
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Ism</th>
+                    <th>Telefon</th>
+                    <th>Sabab</th>
+                    <th>Amal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for c in clients %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ c.full_name }}</td>
+                    <td>{{ c.phone_number1 }}</td>
+                    <td class="badge-red">
+                        {{ c.blacklist_reason|default:"—" }}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'remove_blacklist_client' c.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-remove">
+                                Chiqarish
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty">
+                        Qora ro‘yxatda mijozlar yo‘q
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock main %}

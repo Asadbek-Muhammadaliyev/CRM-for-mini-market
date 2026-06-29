@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% block main %}
+
+<style>
+.container{
+    max-width:1100px;
+    margin:auto;
+    padding:20px;
+}
+
+/* TITLE */
+.title{
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:20px;
+    color:#0f172a;
+}
+
+/* CARD */
+.card{
+    background:#ffffff;
+    border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    padding:20px;
+    margin-bottom:20px;
+}
+
+/* FORM */
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:12px;
+}
+
+.form-grid input{
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    background:#f9fafb;
+    font-size:14px;
+    color:#0f172a;
+}
+
+.form-grid input:focus{
+    border-color:#2563eb;
+    background:#fff;
+    outline:none;
+}
+
+/* BUTTON */
+.btn{
+    padding:10px 18px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    font-weight:600;
+    font-size:14px;
+}
+
+.btn-primary{
+    background:#2563eb;
+    color:#fff;
+}
+
+.btn-primary:hover{
+    background:#1d4ed8;
+}
+
+/* SEARCH */
+.filters{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.filters input{
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    background:#f9fafb;
+    font-size:14px;
+}
+
+.filters input:focus{
+    border-color:#2563eb;
+    background:#fff;
+    outline:none;
+}
+
+/* TABLE */
+.table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.table th{
+    background:#0f172a;
+    color:#fff;
+    padding:12px;
+    text-align:center;
+    font-size:14px;
+}
+
+.table td{
+    padding:12px;
+    border:1px solid #e2e8f0;
+    text-align:center;
+    font-size:14px;
+    color:#0f172a;
+}
+
+.table tr:nth-child(even){
+    background:#f8fafc;
+}
+
+.table tbody tr:hover{
+    background:#eef2ff;
+}
+
+/* DETAIL BTN */
+.btn-detail{
+    background:#2563eb;
+    color:#fff;
+    padding:6px 14px;
+    border-radius:6px;
+    text-decoration:none;
+    font-size:13px;
+}
+
+.btn-detail:hover{
+    background:#1d4ed8;
+}
+
+/* EMPTY */
+.empty{
+    text-align:center;
+    padding:20px;
+    color:#64748b;
+}
+</style>
+
+<div class="container">
+
+    <div class="title">Do‘konchi qo‘shish</div>
+
+    <!-- CREATE -->
+    <div class="card">
+        <form method="post" action="{% url 'oldi_berdi'%}">
+            {% csrf_token %}
+            <div class="form-grid">
+                <input type="text" name="full_name" placeholder="Ism" required>
+                <input type="text" name="description" placeholder="Izoh">
+                <button type="submit" class="btn btn-primary">Saqlash</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="card">
+        <form method="get" action="{% url 'search_oldi_berdi'%}" class="filters">
+            <input type="text" name="q" placeholder="Qidirish..." value="{{request.GET.q}}">
+            <button type="submit" class="btn btn-primary">Qidirish</button>
+        </form>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Do‘konchi</th>
+                    <th>Izoh</th>
+                    <th>Batafsil</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for client in clients %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ client.full_name }}</td>
+                    <td>{{ client.description }}</td>
+                    <td>
+                        <a href="{% url 'oldi_berdi_detail' pk=client.pk %}" class="btn-detail">
+                            Batafsil
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty">
+                        Ma'lumot topilmadi
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock main %}

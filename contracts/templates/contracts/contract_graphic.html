@@ -1,0 +1,98 @@
+{% extends 'base.html'%}
+{% block main %}
+
+<style>
+.container {
+    display: flex;
+    justify-content: center;
+    padding: 30px;
+    background: 020617;
+}
+
+.card {
+    width: 90%;
+    max-width: 900px;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+h3 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 22px;
+    color: #0f172a;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Arial, sans-serif;
+}
+
+th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px;
+    text-align: center;
+    color:#0f172a;
+}
+
+th {
+    background: #0ea5e9;
+    color: #0f172a;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+tr:hover {
+    background: #e0f2fe;
+}
+</style>
+
+
+<div class="container">
+    <div class="card">
+
+        <h3>{{ contract.client.full_name }}</h3>
+        <table>
+            <tr>
+                <th> Tovar nomi </th>
+                <th> Tovar narxi </th>
+                <th> Oldindan to'lov </th>
+                <th> Qolgan qarz </th>
+            </tr>
+               <tr>
+                <td>{{ contract.product }} </td>
+                <td>{{ contract.price }} </td>
+                <td> {{ contract.begin_pay }}</td>
+                <td> {{ contract.original_debt }}</td>
+            </tr>
+        </table>
+
+        <table>
+            <tr>
+
+                <th>Oy</th>
+                <th>Sana</th>
+                <th>To‘lov summa</th>
+            </tr>
+
+            {% for item in schedule %}
+            <tr>
+
+                <td>{{ item.month }}</td>
+                <td>{{ item.date |date:"d.m.Y" }}</td>
+                <td>{{ item.amount }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+</div>
+
+
+{% endblock main%}
